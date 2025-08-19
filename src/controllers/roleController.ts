@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { RoleService } from "../services/RoleService";
+import { RoleService } from "../services/roleService";
 
 export class RoleController {
   private roleService: RoleService;

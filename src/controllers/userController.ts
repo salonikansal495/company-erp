@@ -1,6 +1,6 @@
 import { Response } from "express";
 import { AuthRequest } from "../middleware/auth";
-import { UserService } from "../services/UserService";
+import { UserService } from "../services/userService";
 
 export class UserController {
   private userService: UserService;

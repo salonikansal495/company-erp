@@ -1,28 +1,27 @@
-import { RoleService } from "../services/RoleService";
+import { RoleService } from "../services/roleService";
 import db from "../config/db";
-
-jest.mock("../config/db");
-
 describe("RoleService", () => {
-  const service = new RoleService();
-
+  let service: RoleService;
+  const mockSelect = jest.fn();
   beforeEach(() => {
+    service = new RoleService();
     jest.clearAllMocks();
-  });
-
-  it("should return all roles", async () => {
-    // mock knex chain: db("roles").select("*")
-    (db as unknown as jest.Mock).mockReturnValue({
-      select: jest.fn().mockResolvedValue([
-        { id: 1, name: "Admin" },
-        { id: 2, name: "Manager" },
-      ]),
+    (db as any) = jest.fn().mockReturnValue({
+      select: mockSelect,
     });
-
-    const roles = await service.getRoles();
-
-    expect(Array.isArray(roles)).toBe(true);
-    expect(roles.length).toBe(2);
-    expect(roles[0].name).toBe("Admin");
+  });
+  it("should fetch roles successfully", async () => {
+    const mockRoles = [{ id: 1, name: "Admin" }];
+    mockSelect.mockResolvedValueOnce(mockRoles);
+    const result = await service.getRoles();
+    expect(db).toHaveBeenCalledWith("roles");
+    expect(mockSelect).toHaveBeenCalledWith("*");
+    expect(result).toEqual(mockRoles);
+  });
+  it("should handle db error", async () => {
+    mockSelect.mockRejectedValueOnce(new Error("DB error"));
+    await expect(service.getRoles()).rejects.toThrow("DB error");
+    expect(db).toHaveBeenCalledWith("roles");
+    expect(mockSelect).toHaveBeenCalledWith("*");
   });
 });

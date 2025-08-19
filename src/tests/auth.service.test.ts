@@ -1,16 +1,26 @@
 import bcrypt from "bcryptjs";
-import { JwtUtil } from "../utils/jwt";
 import db from "../config/db";
-import { AuthService } from "../services/AuthService";
+import { AuthService } from "../services/authService";
 
 jest.mock("../config/db");
 
 describe("AuthService", () => {
-  const service = new AuthService();
+  let service: AuthService;
+  const mockWhere = jest.fn();
+  const mockFirst = jest.fn();
+
+  beforeEach(() => {
+    service = new AuthService();
+    jest.clearAllMocks();
+
+    (db as any).mockReturnValue({
+      where: mockWhere.mockReturnThis(),
+      first: mockFirst,
+    });
+  });
 
   it("should throw error if user not found", async () => {
-    (db.where as jest.Mock).mockReturnThis();
-    (db.first as jest.Mock).mockResolvedValue(null);
+    mockFirst.mockResolvedValueOnce(null);
 
     await expect(service.login("no@user.com", "test123")).rejects.toThrow(
       "User not found"
@@ -18,11 +28,10 @@ describe("AuthService", () => {
   });
 
   it("should throw error if password is invalid", async () => {
-    (db.where as jest.Mock).mockReturnThis();
-    (db.first as jest.Mock).mockResolvedValue({
+    mockFirst.mockResolvedValueOnce({
       id: 1,
       email: "user@test.com",
-      password_hash: await bcrypt.hash("correctpass", 10),
+      password: await bcrypt.hash("correctpass", 10),
       company_id: 1,
       role_id: 1,
     });
@@ -32,18 +41,18 @@ describe("AuthService", () => {
     );
   });
 
-  it("should return a JWT if login successful", async () => {
-    (db.where as jest.Mock).mockReturnThis();
-    (db.first as jest.Mock).mockResolvedValue({
+  it("should return JWT if login successful", async () => {
+    mockFirst.mockResolvedValueOnce({
       id: 1,
       email: "ram@gmail.com",
-      password_hash: await bcrypt.hash("1234", 10),
+      password: await bcrypt.hash("1234", 10),
       company_id: 1,
       role_id: 1,
     });
 
-    const token = await service.login("user@test.com", "test123");
+    const token = await service.login("ram@gmail.com", "1234");
+
     expect(typeof token).toBe("string");
-    expect(token).toContain(".");
+    expect(token.split(".")).toHaveLength(3);
   });
 });

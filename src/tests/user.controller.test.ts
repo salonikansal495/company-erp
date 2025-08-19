@@ -1,40 +1,61 @@
-import request from "supertest";
-import app from "../server";
+import { Request, Response } from "express";
+import { UserService } from "../services/userService";
+import { UserController } from "../controllers/userController";
 
-describe("User Controller", () => {
-  let token: string;
+jest.mock("../services/userService"); // mock UserService
 
-  beforeAll(async () => {
-    const res = await request(app)
-      .post("/auth/login")
-      .send({ email: "admin@techcorp.com", password: "admin123" });
+describe("UserController", () => {
+  let userController: UserController;
+  let mockUserService: jest.Mocked<UserService>;
+  let mockReq: Partial<Request>;
+  let mockRes: Partial<Response>;
 
-    token = res.body.token;
+  beforeEach(() => {
+    mockUserService = new UserService() as jest.Mocked<UserService>;
+    userController = new UserController();
+
+    (userController as any).userService = mockUserService;
+
+    mockReq = {};
+    mockRes = {
+      json: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+    };
   });
 
-  it("should list users", async () => {
-    const res = await request(app)
-      .get("/users")
-      .set("Authorization", `Bearer ${token}`);
+  describe("getUsers", () => {
+    it("should return users list", async () => {
+      const users = [
+        { id: 1, name: "User A" },
+        { id: 2, name: "User B" },
+      ];
+      mockUserService.getUsers.mockResolvedValue(users);
 
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+      await userController.getUsers(mockReq as Request, mockRes as Response);
+
+      expect(mockUserService.getUsers).toHaveBeenCalled();
+      expect(mockRes.json).toHaveBeenCalledWith(users);
+    });
   });
 
-  it("should create a user", async () => {
-    const res = await request(app)
-      .post("/users")
-      .set("Authorization", `Bearer ${token}`)
-      .send({
+  describe("createUser", () => {
+    it("should create a user", async () => {
+      mockReq.body = {
         name: "saloni",
         email: "newuser@test.com",
         password: "1234",
         role_id: 1,
         companyId: 2,
         createdBy: 1,
-      });
+      };
 
-    expect(res.status).toBe(201);
-    expect(res.body.message).toBe("User created");
+      mockUserService.createUser.mockResolvedValue({ message: "User created" });
+
+      await userController.createUser(mockReq as Request, mockRes as Response);
+
+      expect(mockUserService.createUser).toHaveBeenCalledWith(mockReq.body);
+      expect(mockRes.status).toHaveBeenCalledWith(201);
+      expect(mockRes.json).toHaveBeenCalledWith({ message: "User created" });
+    });
   });
 });
