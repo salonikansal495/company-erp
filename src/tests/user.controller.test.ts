@@ -3,11 +3,17 @@ import { UserService } from "../services/userService";
 import { UserController } from "../controllers/userController";
 
 jest.mock("../services/userService"); // mock UserService
-
+interface AuthRequest extends Request {
+  user?: {
+    id: number;
+    companyId: number;
+    role?: number;
+  };
+}
 describe("UserController", () => {
   let userController: UserController;
   let mockUserService: jest.Mocked<UserService>;
-  let mockReq: Partial<Request>;
+  let mockReq: Partial<AuthRequest>;
   let mockRes: Partial<Response>;
 
   beforeEach(() => {
@@ -16,7 +22,10 @@ describe("UserController", () => {
 
     (userController as any).userService = mockUserService;
 
-    mockReq = {};
+    mockReq = {
+      query: { page: "1", limit: "10" },
+      user: { companyId: 1 } as any, // because your AuthRequest adds user
+    };
     mockRes = {
       json: jest.fn(),
       status: jest.fn().mockReturnThis(),
@@ -40,13 +49,16 @@ describe("UserController", () => {
 
   describe("createUser", () => {
     it("should create a user", async () => {
-      mockReq.body = {
-        name: "saloni",
-        email: "newuser@test.com",
-        password: "1234",
-        role_id: 1,
-        companyId: 2,
-        createdBy: 1,
+      mockReq = {
+        body: {
+          name: "saloni",
+          email: "newuser@test.com",
+          password: "1234",
+          role_id: 1,
+          companyId: 2,
+          createdBy: 1,
+        },
+        user: { companyId: 2, id: 1 } as any,
       };
 
       mockUserService.createUser.mockResolvedValue({ message: "User created" });

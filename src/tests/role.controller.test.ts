@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { RoleService } from "../services/roleService";
 import { RoleController } from "../controllers/roleController";
 
-jest.mock("../services/RoleService");
+jest.mock("../services/roleService");
 describe("RoleController", () => {
   let roleController: RoleController;
   let mockRoleService: jest.Mocked<RoleService>;
