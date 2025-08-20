@@ -27,54 +27,6 @@ Built with **Express.js, TypeScript, Knex, MySQL (Dockerized), JWT Authenticatio
 
 ---
 
-## 📂 Project Structure
-company-erp/
-
-├── node_modules/
-├── src/
-│   ├── config/
-│   │   └── db.ts
-│   ├── controllers/
-│   │   ├── authController.ts
-│   │   ├── roleController.ts
-│   │   └── userController.ts
-│   ├── middleware/
-│   │   └── auth.ts
-│   ├── models/
-│   ├── routes/
-│   │   ├── auth.routes.ts
-│   │   ├── role.routes.ts
-│   │   └── user.routes.ts
-│   ├── services/
-│   │   ├── authService.ts
-│   │   ├── roleService.ts
-│   │   └── userService.ts
-│   ├── tests/
-│   │   ├── __mocks__/
-│   │   │   └── db.ts
-│   │   ├── auth.controller.test.ts
-│   │   ├── auth.service.test.ts
-│   │   ├── role.controller.test.ts
-│   │   ├── role.service.test.ts
-│   │   ├── user.controller.test.ts
-│   │   └── user.service.test.ts
-│   ├── utils/
-│   │   └── jwt.ts
-│   └── server.ts
-├── .env
-├── .gitignore
-├── docker-compose.yaml
-├── jest.config.ts
-├── knexfile.ts
-├── package-lock.json
-├── package.json
-├── README.md
-└── tsconfig.json
-
-
-
-
----
 
 ## ⚙️ Setup
 
@@ -176,3 +128,50 @@ GET /roles → list all roles
 Run Jest tests:
 
 npm run test
+
+
+## 📂 Project Structure
+
+
+COMPANY-ERP/
+├── node_modules/
+├── src/
+│   ├── config/
+│   │   └── db.ts
+│   ├── controllers/
+│   │   ├── authController.ts
+│   │   ├── roleController.ts
+│   │   └── userController.ts
+│   ├── middleware/
+│   │   └── auth.ts
+│   ├── models/
+│   ├── routes/
+│   │   ├── auth.routes.ts
+│   │   ├── role.routes.ts
+│   │   └── user.routes.ts
+│   ├── services/
+│   │   ├── authService.ts
+│   │   ├── roleService.ts
+│   │   └── userService.ts
+│   ├── tests/
+│   │   ├── __mocks__/
+│   │   │   └── db.ts
+│   │   ├── auth.controller.test.ts
+│   │   ├── auth.service.test.ts
+│   │   ├── role.controller.test.ts
+│   │   ├── role.service.test.ts
+│   │   ├── user.controller.test.ts
+│   │   └── user.service.test.ts
+│   ├── utils/
+│   │   └── jwt.ts
+│   └── server.ts
+├── .env
+├── .gitignore
+├── docker-compose.yaml
+├── jest.config.ts
+├── knexfile.ts
+├── package-lock.json
+├── package.json
+├── README.md
+└── tsconfig.json
+
